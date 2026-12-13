@@ -1,0 +1,28 @@
+# Local Postgres sandbox loaded with the Chinook database.
+#
+#   docker compose up -d       start (first run loads Chinook, ~10s)
+#   docker compose down -v     stop and wipe data, so the next start rebuilds
+#
+# Scripts in db/init/ only run when the data volume is empty.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      READONLY_AGENT_PASSWORD: ${READONLY_AGENT_PASSWORD:-readonly_agent}
+    ports:
+      # Bound to localhost only; the sandbox is never exposed on the network.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "chinook"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
