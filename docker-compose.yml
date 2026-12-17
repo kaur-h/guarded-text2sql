@@ -4,14 +4,18 @@
 #   docker compose down -v     stop and wipe data, so the next start rebuilds
 #
 # Scripts in db/init/ only run when the data volume is empty.
+#
+# Passwords are never stored in this repo. They live in a local .env file
+# (git-ignored) that you create from .env.example; Compose refuses to start
+# until both are set.
 
 services:
   db:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      READONLY_AGENT_PASSWORD: ${READONLY_AGENT_PASSWORD:-readonly_agent}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env (see .env.example)}
+      READONLY_AGENT_PASSWORD: ${READONLY_AGENT_PASSWORD:?set READONLY_AGENT_PASSWORD in .env (see .env.example)}
     ports:
       # Bound to localhost only; the sandbox is never exposed on the network.
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
